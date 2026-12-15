@@ -1,7 +1,11 @@
 # from here:
 #
 # https://github.com/lefticus/cppbestpractices/blob/master/02-Use_the_Tools_Available.md Courtesy of Jason Turner
-function(set_project_warnings project_name)
+#
+# set_project_warnings(<target> <warnings_as_errors>)
+#
+# The flags are for building this project only: they are never passed on to consumers of an installed package.
+function(set_project_warnings target_name warnings_as_errors)
     set(MSVC_WARNINGS
         /W4 # Baseline reasonable warnings
         /w14242 # 'identifier': conversion from 'type1' to 'type1', possible loss of data
@@ -47,11 +51,11 @@ function(set_project_warnings project_name)
         -Wformat=2 # warn on security issues around functions that format output (ie printf)
     )
 
-    if(${PROJECT_NAME_UPPERCASE}_WARNINGS_AS_ERRORS)
+    if(warnings_as_errors)
         set(CLANG_WARNINGS ${CLANG_WARNINGS} -Werror)
         set(MSVC_WARNINGS ${MSVC_WARNINGS} /WX)
         if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION GREATER_EQUAL 10.0)
-            target_compile_options(${PROJECT_NAME} PRIVATE -Wdeprecated-copy-dtor -Wnewline-eof)
+            list(APPEND CLANG_WARNINGS -Wdeprecated-copy-dtor -Wnewline-eof)
         endif()
     endif()
 
@@ -74,13 +78,10 @@ function(set_project_warnings project_name)
         message(AUTHOR_WARNING "No compiler warnings set for '${CMAKE_CXX_COMPILER_ID}' compiler.")
     endif()
 
-    if(${PROJECT_NAME_UPPERCASE}_BUILD_HEADERS_ONLY)
-        target_compile_options(${PROJECT_NAME} INTERFACE ${PROJECT_WARNINGS})
+    get_target_property(target_type ${target_name} TYPE)
+    if(target_type STREQUAL "INTERFACE_LIBRARY")
+        target_compile_options(${target_name} INTERFACE "$<BUILD_INTERFACE:${PROJECT_WARNINGS}>")
     else()
-        target_compile_options(${PROJECT_NAME} PUBLIC ${PROJECT_WARNINGS})
-    endif()
-
-    if(NOT TARGET ${PROJECT_NAME})
-        message(AUTHOR_WARNING "${PROJECT_NAME} is not a target, thus no compiler warning were added.")
+        target_compile_options(${target_name} PRIVATE ${PROJECT_WARNINGS})
     endif()
 endfunction()

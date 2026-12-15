@@ -31,7 +31,8 @@ jobs:
             -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
             -DCMAKE_INSTALL_PREFIX=$INSTALL_LOCATION \
             -D${PROJECT_NAME}_ENABLE_TESTING=ON \
-            -D${PROJECT_NAME}_ENABLE_STANDALONE=ON
+            -D${PROJECT_NAME}_ENABLE_STANDALONE=ON \
+            -D${PROJECT_NAME}_WARNINGS_AS_ERRORS=ON
 
       - name: Build
         run: cmake --build build --config $BUILD_TYPE -j$(sysctl -n hw.logicalcpu)

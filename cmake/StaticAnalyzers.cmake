@@ -40,3 +40,31 @@ endif()
 if(USE_CCACHE)
     CPMAddPackage("gh:TheLartians/Ccache.cmake@1.2.4")
 endif()
+
+#
+# enable_static_analyzers(<target>)
+#
+# Runs the analyzers selected by the `*_ENABLE_CLANG_TIDY` and `*_ENABLE_CPPCHECK` options while <target> is compiled.
+# They are set per target, so third-party dependencies are not analyzed.
+function(enable_static_analyzers target_name)
+    if(${PROJECT_NAME_UPPERCASE}_ENABLE_CLANG_TIDY)
+        find_program(CLANG_TIDY_EXECUTABLE clang-tidy)
+        if(NOT CLANG_TIDY_EXECUTABLE)
+            message(FATAL_ERROR "${PROJECT_NAME_UPPERCASE}_ENABLE_CLANG_TIDY is ON, but clang-tidy was not found.")
+        endif()
+        set_target_properties(${target_name} PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_EXECUTABLE}")
+    endif()
+
+    if(${PROJECT_NAME_UPPERCASE}_ENABLE_CPPCHECK)
+        find_program(CPPCHECK_EXECUTABLE cppcheck)
+        if(NOT CPPCHECK_EXECUTABLE)
+            message(FATAL_ERROR "${PROJECT_NAME_UPPERCASE}_ENABLE_CPPCHECK is ON, but cppcheck was not found.")
+        endif()
+        set_target_properties(
+            ${target_name}
+            PROPERTIES
+                CXX_CPPCHECK
+                    "${CPPCHECK_EXECUTABLE};--enable=warning,performance,portability;--inline-suppr;--suppress=missingIncludeSystem"
+        )
+    endif()
+endfunction()

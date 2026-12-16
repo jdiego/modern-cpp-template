@@ -104,6 +104,7 @@ CPMAddPackage(
     NAME spdlog
     GITHUB_REPOSITORY gabime/spdlog
     VERSION 1.15.0
+    SYSTEM YES
     OPTIONS "SPDLOG_INSTALL YES" "SPDLOG_USE_STD_FORMAT YES"
 )
 list(APPEND ${PROJECT_NAME}_DEPENDENCIES "spdlog 1.15.0")
@@ -193,6 +194,13 @@ else()
         PRIVATE
             Threads::Threads spdlog::spdlog
     )
+endif()
+
+if(PROJECT_IS_TOP_LEVEL)
+    set_project_warnings(${PROJECT_NAME_LOWERCASE} "${${PROJECT_NAME_UPPERCASE}_WARNINGS_AS_ERRORS}")
+    if(NOT ${PROJECT_NAME_UPPERCASE}_BUILD_HEADERS_ONLY)
+        enable_static_analyzers(${PROJECT_NAME_LOWERCASE})
+    endif()
 endif()
 
 if(CMAKE_SKIP_INSTALL_RULES)
